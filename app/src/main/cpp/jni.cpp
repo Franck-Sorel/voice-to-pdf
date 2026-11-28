@@ -5,7 +5,7 @@
 //   whisperTranscribe(ctx, pcm, sampleRate, threads, language): String  -> joined transcript
 //   whisperRelease(ctx): Unit                           -> free the context
 //
-// Built by app/src/main/cpp/CMakeLists.txt against the whisper.cpp v1.9.3
+// Built by app/src/main/cpp/CMakeLists.txt against the whisper.cpp v1.9.6
 // submodule. Kotlin calls these over JNI; native symbol names must match
 // exactly (com/sttapp/... -> com_sttapp_...).
 

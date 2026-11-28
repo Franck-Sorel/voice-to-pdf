@@ -30,7 +30,7 @@ so a student can capture a full lecture and walk out with a PDF the same day.
 | #  | Feature | Status |
 |----|---------|--------|
 | F1 | Record audio in-app, or import MP3/WAV/OGG | Skeleton |
-| F2 | Local transcription with Whisper (tiny/base/small) | Skeleton (JNI bridge stubbed) |
+| F2 | Local transcription with Whisper (tiny/base/small) | JNI bridge + native lib build; model bundling + end-to-end pending (M1) |
 | F3 | Editable transcript field | Implemented |
 | F4 | Export print-ready PDF (A4, 11 pt, 1.5 spacing, header) | Implemented |
 | F5 | Local session history (Room/SQLite) | Implemented |
@@ -55,7 +55,7 @@ See [docs/PRD.md](docs/PRD.md) for the full spec, including MVP 2.
 | PDF          | Android `PdfDocument` (built-in)              | Zero deps, Apache-2.0, keeps APK small |
 | Storage      | Room (SQLite)                                 | Local session management |
 | DI           | Hilt                                          | Standard, compile-safe |
-| Build        | Gradle 9.7 + AGP 9.4 (built-in Kotlin)        | Current stable toolchain |
+| Build        | Gradle 9.9 + AGP 9.5 (built-in Kotlin)        | Current stable toolchain |
 
 ---
 
@@ -85,7 +85,7 @@ STT-app/
 │       │   │   ├── di/             # Hilt modules
 │       │   │   └── ui/             # Compose screens (theme/navigation/home/…)
 │       │   ├── cpp/                # whisper.cpp native STT (CMakeLists + jni.cpp)
-│       │   │   └── whisper.cpp/    #   pinned git submodule (v1.9.3)
+│       │   │   └── whisper.cpp/    #   pinned git submodule (v1.9.6)
 │       │   └── res/
 │       └── test/                   # JVM unit tests
 ├── ml/                             # ML runtimes & models (whisper.cpp, llama.cpp)
@@ -118,7 +118,8 @@ Prerequisites: **JDK 17**, an Android SDK (Android Studio Ladybug+ recommended).
 ```
 
 > ⚠️ Transcription (F2) requires building the whisper.cpp runtime (`libwhisper.so`)
-> and bundling a GGML model — the scaffold ships with a stubbed STT bridge.
+> and bundling a GGML model — the JNI bridge and native `libwhisper.so` build,
+> but transcription is not yet verified end-to-end (M1).
 > See [docs/SETUP.md](docs/SETUP.md) and [ml/README.md](ml/README.md).
 
 ---

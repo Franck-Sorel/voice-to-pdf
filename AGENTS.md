@@ -14,11 +14,12 @@ agent via AccessibilityService.
 
 ## Where we are (status)
 
-- **MVP 1, Milestone M0 (scaffold): ~done.** Structure, toolchain (AGP 9.4 /
-  Kotlin 2.3 / Gradle 9.7), UI shell, Room, PDF export all present.
-  ⚠️ The project has **never been compiled on a real machine** (this sandbox
-  has no JDK/Android SDK). First task anyone does must be
-  `./gradlew assembleDebug test lintDebug` and fix any errors.
+- **MVP 1, Milestone M0 (scaffold): ~done.** Structure, toolchain (AGP 9.5 /
+  Kotlin 2.4 / Gradle 9.9), UI shell, Room, PDF export all present.
+  ✅ Verified to compile on a real toolchain (JDK 17 + Android SDK + NDK +
+  CMake): `./gradlew test assembleDebug lintDebug assembleRelease` all pass.
+  Run those before declaring work done. (On-device runtime / transcription
+  not yet verified — see M1.)
 - **Milestone M1 (core flow): IN PROGRESS.** STT (whisper.cpp) is scaffolded
   but **not wired**: no `libwhisper.so` built, no `ggml` model bundled yet.
   So today, "Start recording → Stop" ends in an `ERROR` session until the
@@ -61,7 +62,7 @@ app/src/main/java/com/sttapp/
 └── STtApp.kt / MainActivity.kt
 app/src/main/cpp/
 ├── CMakeLists.txt + jni.cpp   # whisper.cpp JNI bridge -> libwhisper.so
-└── whisper.cpp/               # pinned git SUBMODULE (v1.9.3)
+└── whisper.cpp/               # pinned git SUBMODULE (v1.9.6)
 ml/               # ML docs + download/setup scripts
 docs/             # PRD, ARCHITECTURE, DECISIONS(ADRs), NFR, TESTING, ROADMAP, SETUP, ONBOARDING
 ```

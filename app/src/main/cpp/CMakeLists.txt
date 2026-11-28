@@ -4,7 +4,7 @@ project(whisper_stt C CXX)
 set(CMAKE_CXX_STANDARD 11)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-# --- whisper.cpp (submodule, pinned v1.9.3): only the static library, no examples ---
+# --- whisper.cpp (submodule, pinned v1.9.6): only the static library, no examples ---
 set(WHISPER_BUILD_IS_DEV  OFF CACHE BOOL "" FORCE)
 set(WHISPER_BUILD_EXAMPLES OFF  CACHE BOOL "" FORCE)
 set(WHISPER_BUILD_TESTS   OFF  CACHE BOOL "" FORCE)
@@ -13,7 +13,7 @@ set(WHISPER_BUILD_SDL2    OFF  CACHE BOOL "" FORCE)
 set(WHISPER_COREML        OFF  CACHE BOOL "" FORCE)   # no Apple
 set(WHISPER_METAL         OFF  CACHE BOOL "" FORCE)   # no GPU
 set(WHISPER_BUILD_NUMBER  0    CACHE STRING "" FORCE)
-set(WHISPER_BUILD_COMMIT  "v1.9.3" CACHE STRING "" FORCE)
+set(WHISPER_BUILD_COMMIT  "v1.9.6" CACHE STRING "" FORCE)
 
 # Force whisper.cpp to build `whisper`/`ggml` as STATIC so the only shared
 # library produced here is our JNI bridge (libwhisper.so). Otherwise both

@@ -31,10 +31,13 @@ val releaseVersionCode: Int =
 android {
     namespace = "com.sttapp"
     // The pinned 2026-stable dependencies require a newer compileSdk than 36.
-    // AGP 9.4 supports up to 37; keep in sync with the toolchain action.
-    compileSdk = 37
+    // AGP 9.5 supports up to 37; keep in sync with the toolchain action.
+    // Compose BOM 2026.11.01 (androidx.compose 1.13.0) requires compileSdk 37.1+.
+    compileSdk {
+        version = release(37) { minorApiLevel = 2 }
+    }
 
-    // Pinned to AGP 9.4's default NDK so CI/local builds are reproducible.
+    // Pinned to AGP 9.5's default NDK so CI/local builds are reproducible.
     ndkVersion = "28.2.13676358"
 
     defaultConfig {

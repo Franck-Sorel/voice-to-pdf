@@ -45,9 +45,10 @@ Three product stages are defined — see `docs/PRD.md`:
 
 > ⚠️ **"Where you are" surprise:** because the native STT isn't wired yet,
 > tapping "Start recording → Stop" puts the session into `ERROR` (the missing
-> `.so`/model is caught). This is expected until M1. The project has **never
-> been compiled on a machine that has a JDK/Android SDK**, so even
-> `./gradlew assembleDebug` on a real toolchain is unverified.
+> bundled model is caught; `libwhisper.so` itself does build). This is expected
+> until M1. The project **does compile** on a JDK 17 + Android SDK + NDK/CMake
+> toolchain (`./gradlew test assembleDebug lintDebug assembleRelease` verified),
+> but it has **not** been verified on a real device yet.
 
 ---
 

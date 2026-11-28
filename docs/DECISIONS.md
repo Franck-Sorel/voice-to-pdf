@@ -163,12 +163,12 @@ default is gone — acceptable for MVP 1 (edit the transcript instead).
 
 **Context:** AGP 9.0+ ships built-in Kotlin and removed compatibility with the
 standalone `org.jetbrains.kotlin.android` plugin. Building on the current
-stable toolchain (AGP 9.4, Gradle 9.7) means adopting built-in Kotlin.
+stable toolchain (AGP 9.5, Gradle 9.9) means adopting built-in Kotlin.
 
 **Decision:** Apply only `com.android.application`, plus
 `org.jetbrains.kotlin.plugin.compose` (version = Kotlin version), `ksp`, and
-`hilt` plugins. Kotlin version is pinned to 2.3.21 so KSP (2.3.11) stays
-compatible.
+`hilt` plugins. Kotlin 2.4.21 + KSP 2.3.14 (no KSP 2.4.x yet); verified
+`./gradlew test`.
 
 **Consequences:** No `kotlinOptions` block; set `compileOptions` to Java 17.
 If the project ever downgrades to AGP 8.x, the `org.jetbrains.kotlin.android`

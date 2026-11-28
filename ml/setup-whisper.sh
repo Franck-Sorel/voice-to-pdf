@@ -8,7 +8,7 @@ set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd "$HERE/.." && pwd)"
 
-echo "==> Fetch pinned whisper.cpp submodule (v1.9.3) ..."
+echo "==> Fetch pinned whisper.cpp submodule (v1.9.6) ..."
 git -C "$ROOT" submodule update --init --recursive
 
 if [[ "${1:-}" == "--models" ]]; then

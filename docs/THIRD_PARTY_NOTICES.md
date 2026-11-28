@@ -20,6 +20,15 @@ own license and must be shipped together with any binary that includes it.
 Whisper models are MIT-licensed (OpenAI Whisper weights, redistributed by the
 whisper.cpp project).
 
+## Bundled fonts (UI)
+| Font | License | Usage |
+|------|---------|-------|
+| [Fraunces](https://github.com/undercasetype/Fraunces) | SIL OFL 1.1 | Headings/display (`res/font/fraunces_display_*.ttf`); license `res/raw/ofl_fraunces.txt`. Instanced from the upstream variable font to static TTF. |
+| [Manrope](https://github.com/sharanda/manrope) | SIL OFL 1.1 | UI/body sans (`res/font/manrope_*.ttf`); license `res/raw/ofl_manrope.txt`. |
+| [Lora](https://github.com/cyrealtype/Lora-Cyrillic) | SIL OFL 1.1 | Transcript serif (`res/font/lora_*.ttf`); license `res/raw/ofl_lora.txt`. |
+
+These fonts are bundled offline; nothing is downloaded at runtime.
+
 ## Deferred components (not yet bundled; add notices here when introduced)
 - Piper TTS voices (MIT) — MVP 3
 - llama.cpp (MIT) + Phi-3-mini / Gemma-2-2B GGUF (model terms vary; verify before bundling) — MVP 2/3

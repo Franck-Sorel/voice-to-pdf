@@ -6,19 +6,19 @@
 |------|---------|-------|
 | JDK | 17 | AGP 9 requires JDK 17+ to run the build |
 | Android Studio | Current stable (Ladybug+) | Bundles the Android SDK + SDK Manager |
-| Android SDK | platform 36, build-tools 36.0.0 | AGP downloads SDK components automatically |
+| Android SDK | platform 37, build-tools 37.0.0 | AGP downloads SDK components automatically |
 | NDK + CMake | latest stable (SDK-managed) | Required for the whisper.cpp native build (`externalNativeBuild`) |
-| Gradle | none needed | The wrapper (`./gradlew`) downloads Gradle 9.7.1 |
+| Gradle | none needed | The wrapper (`./gradlew`) downloads Gradle 9.9.3 |
 
 To install NDK + CMake: **Android Studio → SDK Manager → SDK Tools** → tick
 "NDK (Side by side)" and "CMake".
 
 Verify toolchain (these versions are pinned in `gradle/libs.versions.toml`):
 
-- AGP `9.4.0` — note: uses **built-in Kotlin**; there is deliberately no
+- AGP `9.5.3` — note: uses **built-in Kotlin**; there is deliberately no
   `org.jetbrains.kotlin.android` plugin (see `docs/DECISIONS.md` ADR-008).
-- Kotlin `2.3.21`, KSP `2.3.11`, Compose BOM `2026.08.00`.
-- Room `2.8.4`, Hilt `2.60.1`, Navigation Compose `2.10.0`.
+- Kotlin `2.4.21`, KSP `2.3.14`, Compose BOM `2026.11.01`.
+- Room `2.8.5`, Hilt `2.60.1`, Navigation Compose `2.10.2`.
 
 ## 2. First build
 
@@ -65,7 +65,7 @@ the native build (`app/src/main/cpp/CMakeLists.txt` + `jni.cpp`) are already
 scaffolded. One time:
 
 1. `bash ml/setup-whisper.sh --models` → fetches the pinned **whisper.cpp
-   submodule** (v1.9.3) and `ggml-base-q8_0.bin` (~78 MB) into
+   submodule** (v1.9.6) and `ggml-base-q8_0.bin` (~78 MB) into
    `app/src/main/assets/models/`.
 2. Ensure **CMake + NDK** are installed (see §1); `externalNativeBuild` in
    `app/build.gradle.kts` is wired and produces `libwhisper.so` for
@@ -91,7 +91,7 @@ must be ≤ 100 MB or the release CI job fails. Bundle `ggml-base-q8_0.bin`
 |---------|-----|
 | `System.loadLibrary("whisper")` UnsatisfiedLinkError | Build & bundle `libwhisper.so` (step 4) |
 | Model file not found | Run `bash ml/download-models.sh` + copy to `filesDir/models/` |
-| KSP/AGP version conflict | Keep Kotlin 2.3.x + KSP 2.3.x as pinned in the catalog |
+| KSP/AGP version conflict | Keep Kotlin + KSP as pinned in the catalog; verify `./gradlew test`. (KSP has no 2.4.x yet; KSP 2.3.14 works with Kotlin 2.4.21) |
 | `kapt` requested | This project uses KSP only; do not add kapt (incompatible with built-in Kotlin) |
 
 ## 7. CI

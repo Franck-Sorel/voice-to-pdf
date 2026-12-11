@@ -1,0 +1,188 @@
+name: Scheduled Weekly Release
+
+# Autonomous weekly release on `main`.
+#
+#   * Runs every week (cron) + manual `workflow_dispatch`.
+#   * Releases ONLY if `main` has changes since the last `v*` release tag
+#     (excluding this workflow's own automation commits).
+#   * Computes the next semver from Conventional Commits (git-cliff --bumped-version).
+#   * Generates a clean CHANGELOG.md automatically (git-cliff; do NOT maintain manually).
+#   * Creates + pushes tag `vX.Y.Z`, which triggers `release.yml`
+#     (signed arm64 APK + model + SHA-256 + DRAFT GitHub Release).
+#
+# IMPORTANT (GitHub behavior; verify in CI, not assumed):
+#   - `schedule` ONLY runs for workflows on the DEFAULT BRANCH (main). This file
+#     must be merged to `main` to be active. GitHub may delay scheduled runs and
+#     disables them after repo inactivity; `workflow_dispatch` is the manual escape.
+#   - `on.push.tags` in release.yml is NOT triggered by a tag pushed with the
+#     default `secrets.GITHUB_TOKEN`. Either:
+#       (a) provide `RELEASE_TOKEN` (a PAT / GitHub App token with `contents:write`)
+#           as a secret and use it for `git push` of the tag + CHANGELOG commit; OR
+#       (b) refactor release.yml to add `on.workflow_call` and call it directly.
+#     `repo-integrity.yml` forbids `secrets.*` inside `if:` — gate on `vars.*`, use
+#     secrets in `env`, and verify presence in a step.
+#   - Real (non-draft-published) autonomous releases need `vars.SIGNING_ENABLED=true`
+#     + `secrets.KEYSTORE_*` for signing; without it release.yml builds UNSIGNED.
+#     A permanent release keystore must exist + be backed up. `release.yml` currently
+#     publishes a DRAFT; a human publishes it (flip `draft` for full autonomy).
+#
+# NOTE: Not executed/verified in this environment. Dry-run first with
+# `workflow_dispatch` before relying on the cron. See docs/SETUP.md.
+
+on:
+  schedule:
+    # Weekly, Sundays 09:00 UTC. GitHub-hosted runners; delays possible.
+    - cron: '0 9 * * 0'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Dry-run: compute + generate changelog + tag name, do NOT push tag or trigger release.yml'
+        type: boolean
+        default: true
+
+permissions:
+  contents: write            # push CHANGELOG commit + tag (uses RELEASE_TOKEN if provided)
+  actions: write             # (optional) trigger downstream workflows
+
+concurrency:
+  group: scheduled-release-main
+  cancel-in-progress: false
+
+env:
+  GH_TOKEN: ${{ secrets.RELEASE_TOKEN || secrets.GITHUB_TOKEN }}
+
+jobs:
+  gate:
+    name: Changes since last release?
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      should_release: ${{ steps.check.outputs.should_release }}
+      last_tag: ${{ steps.check.outputs.last_tag }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          ref: main
+
+      - name: Fetch all tags
+        run: git fetch --tags --force --prune origin
+
+      - name: Determine last release tag + whether anything changed
+        id: check
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          # last `v*` tag, or empty if none
+          last_tag="$(git describe --tags --match 'v*' --abbrev=0 2>/dev/null || true)"
+          echo "last_tag=${last_tag}" >> "$GITHUB_OUTPUT"
+          echo "::notice::last release tag: ${last_tag:-<none>}"
+
+          if [ -n "$last_tag" ]; then range="${last_tag}..HEAD"; else range="HEAD"; fi
+
+          # Real commits since last release, excluding this automation's own commits
+          # (release bookkeeping + changelog) so it can't self-trigger.
+          count="$(git rev-list --count $range \
+                    --invert-grep \
+                    --grep='^chore(release):' \
+                    --grep='^chore(changelog):' \
+                    --grep='^chore: update CHANGELOG' \
+                  || echo 0)"
+          echo "commits since last release (excl. automation): ${count}"
+
+          # Also require non-automation file changes vs last tag when a tag exists.
+          if [ -n "$last_tag" ]; then
+            changed_files="$(git diff --name-only "$last_tag" HEAD -- . \
+                              ':(exclude)CHANGELOG.md' \
+                            | grep -vE '^CHANGELOG\.md$' || true)"
+          else
+            changed_files="nonzero"
+          fi
+
+          if [ "${count:-0}" -gt 0 ] && [ -n "${changed_files}" ]; then
+            echo "should_release=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "should_release=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::No changes since last release — skipping."
+          fi
+
+  release:
+    name: Version + changelog + tag + release
+    needs: gate
+    if: needs.gate.outputs.should_release == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          ref: main
+          # A PAT/GitHub App token (secrets.RELEASE_TOKEN) makes pushed tags +
+          # CHANGELOG commits RE-TRIGGER downstream workflows; plain GITHUB_TOKEN does NOT.
+          token: ${{ secrets.RELEASE_TOKEN || secrets.GITHUB_TOKEN }}
+
+      - name: Fetch all tags
+        run: git fetch --tags --force --prune origin
+
+      # git-cliff v2.14.2 via npx (no extra action). Conventional Commits -> semver bump.
+      - name: Compute next semver tag
+        id: bump
+        shell: bash
+        run: |
+          set -euo pipefail
+          next="$(NO_COLOR=1 npx --yes git-cliff@2.14.2 --bumped-version 2>/dev/null || true)"
+          next="$(echo "$next" | tail -n1 | tr -d '[:space:]')"
+          if [ -z "$next" ]; then echo "::error::could not compute next version"; exit 1; fi
+          case "$next" in v*) tag="$next" ;; *) tag="v$next" ;; esac
+          if git rev-parse -q --verify "refs/tags/$tag" >/dev/null; then
+            echo "::error::tag $tag already exists"; exit 1
+          fi
+          echo "::notice::next tag: $tag"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
+      # Generate a clean, automated CHANGELOG.md for the NEW tag (do not maintain manually).
+      - name: Generate CHANGELOG.md (git-cliff)
+        shell: bash
+        run: |
+          set -euo pipefail
+          NO_COLOR=1 npx --yes git-cliff@2.14.2 \
+            --tag "${{ steps.bump.outputs.tag }}" \
+            -o CHANGELOG.md
+
+      - name: Commit automated CHANGELOG.md
+        if: ${{ !inputs.dry_run }}
+        shell: bash
+        env:
+          GIT_AUTHOR_NAME: github-actions[bot]
+          GIT_AUTHOR_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+          GIT_COMMITTER_NAME: github-actions[bot]
+          GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+        run: |
+          set -euo pipefail
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if ! git diff --quiet CHANGELOG.md; then
+            git add CHANGELOG.md
+            git commit -m "chore(release): update CHANGELOG.md [skip ci]"
+            git push origin main
+          fi
+
+      - name: Create + push release tag (triggers release.yml)
+        if: ${{ !inputs.dry_run }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag="${{ steps.bump.outputs.tag }}"
+          git tag -a "$tag" -m "Release $tag"
+          git push origin "$tag"
+          echo "::notice::pushed $tag -> release.yml"
+
+      - name: Dry-run summary
+        if: ${{ inputs.dry_run }}
+        shell: bash
+        run: |
+          echo "DRY RUN — no push. Would tag: ${{ steps.bump.outputs.tag }}"
+          echo "--- CHANGELOG diff ---"
+          git --no-pager diff -- CHANGELOG.md || true

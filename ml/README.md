@@ -36,7 +36,7 @@ integration plan, build scripts, and model manifests.
 ### Integration steps (ROADMAP M1)
 
 1. `bash ml/setup-whisper.sh --models`:
-   - fetches the **pinned whisper.cpp submodule** (`app/src/main/cpp/whisper.cpp`, v1.9.3), and
+   - fetches the **pinned whisper.cpp submodule** (`app/src/main/cpp/whisper.cpp`, v1.9.6), and
    - downloads models into `app/src/main/assets/models/`.
 2. Build — Android Studio (or `./gradlew assembleDebug`) with **CMake + NDK**
    installed; `externalNativeBuild` in `app/build.gradle.kts` is already wired
@@ -57,7 +57,7 @@ The native side lives in `app/src/main/cpp/`:
 - `jni.cpp` — implements `Java_com_sttapp_data_recognition_WhisperNative_*`
   for `whisperInit(modelPath)`, `whisperTranscribe(ctx, pcm, rate, threads,
   language)`, `whisperRelease(ctx)`.
-- `whisper.cpp/` — pinned git **submodule** (v1.9.3). Fetch with
+- `whisper.cpp/` — pinned git **submodule** (v1.9.6). Fetch with
   `git submodule update --init --recursive` (or `bash ml/setup-whisper.sh`).
 
 The `externalNativeBuild` block in `app/build.gradle.kts` is **conditional**:

@@ -60,7 +60,7 @@ jobs:
       - uses: android-actions/setup-android@v4
       - name: Install pinned NDK + CMake
         run: |
-          sdkmanager --install "ndk;28.2.13676358" "cmake;3.22.1" >/dev/null
+          sdkmanager --install "ndk;28.2.13676358" "cmake;3.22.1" "platforms;android-37.2" >/dev/null
           sdkmanager --licenses >/dev/null 2>&1 || true
       - uses: actions/cache@v6
         with:

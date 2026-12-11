@@ -4,10 +4,10 @@
 
 ### M0 — Scaffold (current state ✅)
 
-- [x] Project structure, Gradle toolchain (AGP 9.4 / Kotlin 2.3 / Gradle 9.7)
+- [x] Project structure, Gradle toolchain (AGP 9.5 / Kotlin 2.4 / Gradle 9.9)
 - [x] Domain model, interfaces, Room layer, PDF exporter, Compose UI skeleton
 - [x] Documentation (PRD, architecture, decisions, NFR, testing)
-- [ ] First successful `./gradlew assembleDebug` on a real machine
+- [x] First successful `./gradlew assembleDebug` on a real machine
 
 **Definition of done:** project opens in Android Studio, builds, unit tests pass.
 

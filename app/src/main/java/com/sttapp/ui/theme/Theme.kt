@@ -2,32 +2,41 @@ package com.sttapp.ui.theme
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Typography
-import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.graphics.Color
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.staticCompositionLocalOf
 
-private val LightColors = lightColorScheme(
-    primary = Color(0xFF1B5E20),
-    secondary = Color(0xFF00695C),
-    tertiary = Color(0xFF4527A0),
-)
+/**
+ * CompositionLocal for warm/paper design tokens that Material3 doesn't model.
+ */
+val LocalVoiceToPdfColors = staticCompositionLocalOf { WarmLightExtras }
 
-private val DarkColors = darkColorScheme(
-    primary = Color(0xFF81C784),
-    secondary = Color(0xFF80CBC4),
-    tertiary = Color(0xFFB39DDB),
-)
+/** Convenience accessor mirroring `MaterialTheme.colorScheme`. */
+val warmColors: VoiceToPdfColors
+    @Composable
+    @ReadOnlyComposable
+    get() = LocalVoiceToPdfColors.current
 
+/**
+ * App-wide theme. Keeps the existing `VoiceToPdfTheme` entry point and the
+ * Material3 contract, layering a warm, paper-like, tactile design system on
+ * top. Fully offline; no dynamic color, no network.
+ */
 @Composable
 fun VoiceToPdfTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     content: @Composable () -> Unit,
 ) {
-    MaterialTheme(
-        colorScheme = if (darkTheme) DarkColors else LightColors,
-        typography = Typography(),
-        content = content,
-    )
+    val colorScheme = if (darkTheme) WarmDarkColorScheme else WarmLightColorScheme
+    val extras = if (darkTheme) WarmDarkExtras else WarmLightExtras
+
+    CompositionLocalProvider(LocalVoiceToPdfColors provides extras) {
+        MaterialTheme(
+            colorScheme = colorScheme,
+            typography = warmTypography(),
+            shapes = WarmShapes,
+            content = content,
+        )
+    }
 }
